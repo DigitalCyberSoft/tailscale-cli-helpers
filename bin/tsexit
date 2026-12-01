@@ -67,6 +67,7 @@ show_help() {
     echo "  - Collapsed country view (expand with Enter or Right arrow)"
     echo "  - Current exit node marked with ●"
     echo "  - Automatic Mullvad detection"
+    echo "  - Setting an exit node also allows LAN access, so local devices stay reachable"
     echo "  - The last $RECENT_EXIT_NODES_MAX exit nodes used are listed under Recent, saved in"
     echo "    $RECENT_EXIT_NODES_FILE"
 }
@@ -543,7 +544,9 @@ apply_exit_node() {
         fi
     else
         echo "${YELLOW}Setting exit node to: $display_name${RESET}"
-        if run_tailscale_set "--exit-node=$node_value"; then
+        # Allow LAN access in the same call, so local devices such as the
+        # router stay reachable while traffic goes through the exit node
+        if run_tailscale_set "--exit-node=$node_value --exit-node-allow-lan-access=true"; then
             echo "${GREEN}✓ Exit node set to $display_name${RESET}"
             # Record the new node, then the one it replaced, which may have
             # been set outside tsexit

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Test tsexit's menu by driving it in a pty: quick keys (0 disables the exit
-# node, 1-3 switch to a recent exit node), the recent exit node list, and
-# scrolling a newly expanded country's nodes into view
+# node, 1-3 switch to a recent exit node), the recent exit node list,
+# scrolling a newly expanded country's nodes into view, and LAN access being
+# allowed whenever an exit node is set
 
 # Colors for output
 RED='\033[0;31m'
@@ -154,7 +155,8 @@ EOF
     # TS_SET_FAIL makes set fail with an error tsexit must not retry via sudo.
     # TS_SET_DENY makes set refuse the change the way tailscale does for a
     # user who is not the operator ("prefs write access denied" from
-    # tailscaled, plus the CLI's operator hint)
+    # tailscaled, plus the CLI's operator hint). The LAN access value passed
+    # to set is recorded in lan-access
     cat > "$TEST_DIR/bin/tailscale" <<EOF
 #!/bin/sh
 case "\$1" in
@@ -178,6 +180,11 @@ case "\$1" in
         case "\$2" in
             --exit-node=*) printf '%s' "\${2#--exit-node=}" > "$TEST_DIR/exit-node" ;;
         esac
+        for arg in "\$@"; do
+            case "\$arg" in
+                --exit-node-allow-lan-access=*) printf '%s' "\${arg#*=}" > "$TEST_DIR/lan-access" ;;
+            esac
+        done
         ;;
 esac
 exit 0
@@ -375,6 +382,19 @@ expect_screen() {
     expect_text "$test_name" "Screen" "$SCREEN" "$@"
 }
 
+# Check the LAN access value tailscale set was given (empty when not passed)
+# Usage: expect_lan_access <test_name> <value>
+expect_lan_access() {
+    local test_name="$1"
+    local actual
+    actual=$(cat "$TEST_DIR/lan-access" 2>/dev/null)
+    if [[ "$actual" == "$2" ]]; then
+        report_test "$test_name" "PASS"
+    else
+        report_test "$test_name" "FAIL" "Expected LAN access '${2:-not passed}', got '${actual:-not passed}'"
+    fi
+}
+
 test_disable_key() {
     echo -e "\n${BLUE}Disable with 0${RESET}"
 
@@ -470,6 +490,38 @@ test_sudo_fallback() {
     fi
 }
 
+test_lan_access() {
+    echo -e "\n${BLUE}Local network access${RESET}"
+
+    # Setting an exit node allows LAN access in the same tailscale set
+    rm -f "$TEST_DIR/lan-access"
+    start_with "" "$DE_NODE"
+    run_tsexit "1"
+    expect_state "the exit node is set" 0 "$DE_IP" "$DE_NODE"
+    expect_lan_access "setting an exit node allows LAN access" "true"
+
+    # Disabling leaves the LAN access preference as it was
+    rm -f "$TEST_DIR/lan-access"
+    start_with "$DE_IP"
+    run_tsexit "0"
+    expect_lan_access "disabling the exit node leaves LAN access alone" ""
+
+    # A refused change goes through sudo as one call carrying both settings
+    rm -f "$TEST_DIR/lan-access" "$TEST_DIR/sudo.log"
+    start_with "" "$DE_NODE"
+    export TS_SET_DENY=1
+    run_tsexit "1"
+    unset TS_SET_DENY
+    local sudo_calls
+    sudo_calls=$(cat "$TEST_DIR/sudo.log" 2>/dev/null)
+    if [[ "$sudo_calls" == "tailscale set --exit-node=$DE_IP --exit-node-allow-lan-access=true" ]]; then
+        report_test "sudo retry sets the node and LAN access in one call" "PASS"
+    else
+        report_test "sudo retry sets the node and LAN access in one call" "FAIL" "sudo was run as: '${sudo_calls:-never}'"
+    fi
+    expect_lan_access "the sudo retry allows LAN access" "true"
+}
+
 test_other_keys() {
     echo -e "\n${BLUE}Other keys and modes${RESET}"
 
@@ -537,6 +589,7 @@ main() {
     test_enter_records_previous
     test_failures
     test_sudo_fallback
+    test_lan_access
     test_other_keys
     test_expand_reveals_nodes
 

@@ -12,6 +12,8 @@ tsexit \- Tailscale Exit Node Manager
 provides an interactive menu for managing Tailscale exit nodes with intelligent country grouping for Mullvad nodes. The tool automatically detects available exit nodes and presents them in an organized, user-friendly interface.
 .PP
 The tool supports both arrow-key navigation (when terminal capabilities allow) and numbered selection for maximum compatibility across different environments.
+.PP
+Setting an exit node also allows direct access to the local network (\fBtailscale set \-\-exit\-node\-allow\-lan\-access=true\fR), so devices on the LAN, such as the router, stay reachable. If the DNS server is on the local network, DNS lookups go to it directly instead of through the exit node.
 .SH OPTIONS
 .TP
 .BR \-h ", " \-\-help

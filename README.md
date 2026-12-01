@@ -78,6 +78,11 @@ In the menu, `0` turns the exit node off and `1`-`3` switch back to one of
 the last three exit nodes you used (listed under Recent); both quit straight
 away. The list is kept in `~/.local/state/tailscale-cli-helpers/recent-exit-nodes`.
 
+Setting an exit node also allows direct access to the local network
+(`tailscale set --exit-node-allow-lan-access=true`), so devices on your LAN,
+such as your router, stay reachable. If your DNS server is on the local
+network, DNS lookups then go to it directly instead of through the exit node.
+
 ![tsexit interactive exit node menu](screenshots/tsexit.svg)
 
 ## Requirements
