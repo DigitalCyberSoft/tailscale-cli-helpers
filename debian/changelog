@@ -1,3 +1,10 @@
+tailscale-cli-helpers (0.5.3-1) unstable; urgency=medium
+
+  * tsexit: setting an exit node also allows direct access to the local network (tailscale set --exit-node-allow-lan-access=true), so LAN devices such as the router stay reachable. If the DNS server is on the local network, DNS lookups go to it directly instead of through the exit node
+  * tsexit: when Tailscale refuses an exit node change, the sudo retry also prints the one-time fix, sudo tailscale set --operator=<user>, after which changes need no sudo
+
+ -- Digital Cyber Soft <support@digitalcybersoft.com>  Tue, 01 Dec 2026 12:53:43 +0800
+
 tailscale-cli-helpers (0.5.2-1) unstable; urgency=medium
 
   * tsexit: 0 disables the exit node and 1-3 switch back to one of the last three exit nodes used (listed under Recent); both quit straight away. The list is kept in ~/.local/state/tailscale-cli-helpers/recent-exit-nodes

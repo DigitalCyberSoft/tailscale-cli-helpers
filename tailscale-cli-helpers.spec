@@ -1,11 +1,11 @@
 Name:           tailscale-cli-helpers
-Version:        0.5.2
+Version:        0.5.3
 Release:        1
 Summary:        Bash/Zsh functions for easy SSH access to Tailscale nodes
 
 License:        MIT
 URL:            https://github.com/digitalcybersoft/tailscale-cli-helpers
-Source0:        https://github.com/digitalcybersoft/tailscale-cli-helpers/archive/refs/tags/v0.5.2.tar.gz
+Source0:        https://github.com/digitalcybersoft/tailscale-cli-helpers/archive/refs/tags/v0.5.3.tar.gz
 
 Requires:       bash
 Requires:       jq
@@ -109,6 +109,10 @@ fi
 %{_bindir}/%{name}-setup
 
 %changelog
+* Tue Dec 01 2026 Digital Cyber Soft <support@digitalcybersoft.com> - 0.5.3-1
+- tsexit: setting an exit node also allows direct access to the local network (tailscale set --exit-node-allow-lan-access=true), so LAN devices such as the router stay reachable. If the DNS server is on the local network, DNS lookups go to it directly instead of through the exit node
+- tsexit: when Tailscale refuses an exit node change, the sudo retry also prints the one-time fix, sudo tailscale set --operator=<user>, after which changes need no sudo
+
 * Sun Nov 22 2026 Digital Cyber Soft <support@digitalcybersoft.com> - 0.5.2-1
 - tsexit: 0 disables the exit node and 1-3 switch back to one of the last three exit nodes used (listed under Recent); both quit straight away. The list is kept in ~/.local/state/tailscale-cli-helpers/recent-exit-nodes
 - tsexit: expanding a country scrolls its nodes into view instead of leaving them below the bottom of the menu
