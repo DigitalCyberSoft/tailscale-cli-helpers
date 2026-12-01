@@ -1,8 +1,8 @@
 class TailscaleCliHelpers < Formula
   desc "Command-line helpers for Tailscale SSH operations"
   homepage "https://github.com/DigitalCyberSoft/tailscale-cli-helpers"
-  url "https://github.com/DigitalCyberSoft/tailscale-cli-helpers/archive/refs/tags/v0.5.2.tar.gz"
-  sha256 "5c61be315ee24b17474f988847c3f00aabd663ef32c30a76f43ccc78f133eca6"
+  url "https://github.com/DigitalCyberSoft/tailscale-cli-helpers/archive/refs/tags/v0.5.3.tar.gz"
+  sha256 "14d8d308d6c5c57ea7bce29c10673457b1852829dd6140487e70b4c115a9b82b"
   license "MIT"
 
   depends_on "jq"
